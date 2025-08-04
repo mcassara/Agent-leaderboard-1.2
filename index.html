@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Leaderboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #fafbfc;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .app {
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2rem 0;
+            position: relative;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+        }
+
+        .company-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #60a5fa;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            margin-top: 0.25rem;
+        }
+
+        .header-main {
+            text-align: center;
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .main-subtitle {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Navigation */
+        .nav-container {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+        }
+
+        .nav-tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            color: #3b82f6;
+            background: #f8fafc;
+        }
+
+        .nav-tab.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+            background: #fafbfc;
+        }
+
+        /* Legend */
+        .legend {
+            background: #f8fafc;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .legend-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot-calls { background: #10b981; }
+        .dot-meetings { background: #f59e0b; }
+        .dot-applications { background: #ef4444; }
+
+        .streak-badge {
+            padding: 0.125rem 0.375rem;
+            border-radius: 8px;
+            font-size: 0.625rem;
+            font-weight: 600;
+            color: white;
+            margin-left: 0.5rem;
+        }
+
+        .streak-30 { background: #10b981; }
+        .streak-60 { background: #f59e0b; }
+        .streak-90 { background: #ef4444; }
+
+        .ai-legend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .boards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .board {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        .board-header {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .board-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .board-subtitle {
+            font-size: 0.75rem;
+            color: #64748b;
+            background: white;
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* Table */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #fafbfc;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.875rem;
+        }
+
+        .table tr:hover {
+            background: #fafbfc;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #92400e;
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+            color: #374151;
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+        }
+
+        .rank-other {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .agent-name {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+
+        .team-name {
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+
+        .activity-dots {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+        }
+
+        .activity-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .total-points {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #0f172a;
+            text-align: center;
+        }
+
+        .ai-bonus-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Form */
+        .form-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input,
+        .form-textarea {
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .submit-button {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: block;
+            margin: 0 auto;
+            min-width: 180px;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .status-message {
+            margin-top: 1rem;
+            padding: 0.875rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            text-align: center;
+        }
+
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .boards-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-top {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .main-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root">
+        <div class="app">
+            <header class="header">
+                <div class="header-content">
+                    <div class="header-top">
+                        <div class="logo-section">
+                            <div class="logo">🏢</div>
+                            <div class="company-name">Performance Hub</div>
+                        </div>
+                        <div class="header-stats">
+                            <div class="stat-card">
+                                <div class="stat-number" id="total-agents">0</div>
+                                <div class="stat-label">Active Agents</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="total-points">0</div>
+                                <div class="stat-label">Total Points</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="header-main">
+                        <h1 class="main-title">Weekly Leaderboard</h1>
+                        <p class="main-subtitle">
+                            Track performance, earn streaks, and get AI-powered bonus points for exceptional effort
+                        </p>
+                    </div>
+                </div>
+            </header>
+
+            <nav class="nav-container">
+                <div class="nav-content">
+                    <div class="nav-tabs">
+                        <button class="nav-tab active" onclick="showTab('leaderboards')">
+                            🎯 Leaderboards
+                        </button>
+                        <button class="nav-tab" onclick="showTab('submit')">
+                            👥 Submit Performance
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="legend">
+                <div class="legend-content">
+                    <div class="legend-item">
+                        <div class="legend-dot dot-calls"></div>
+                        <span>Calls (1pt)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot dot-meetings"></div>
+                        <span>Meetings (5pts)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot dot-applications"></div>
+                        <span>Applications (10pts)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span>Streaks:</span>
+                        <span class="streak-badge streak-30">30D +25</span>
+                        <span class="streak-badge streak-60">60D +75</span>
+                        <span class="streak-badge streak-90">90D +150</span>
+                    </div>
+                    <div class="ai-legend">
+                        🧠 AI Bonus: 0-50pts
+                    </div>
+                </div>
+            </div>
+
+            <main class="main-content">
+                <div id="leaderboards-tab" class="tab-content">
+                    <div class="boards-grid">
+                        <div class="board">
+                            <div class="board-header">
+                                <div class="board-title">📈 Weekly Leaderboard</div>
+                                <div class="board-subtitle">🕐 Resets Sunday</div>
+                            </div>
+                            <div class="board-content">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Agent</th>
+                                            <th>Activity</th>
+                                            <th>Points</th>
+                                            <th>AI</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="weekly-table">
+                                        <tr>
+                                            <td colspan="5" class="empty-state">No submissions this week yet</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="board">
+                            <div class="board-header">
+                                <div class="board-title">📅 Monthly Leaderboard</div>
+                                <div class="board-subtitle">🏆 Continuous</div>
+                            </div>
+                            <div class="board-content">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Agent</th>
+                                            <th>Activity</th>
+                                            <th>Points</th>
+                                            <th>AI</th>
+                                            <th>Streaks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="monthly-table">
+                                        <tr>
+                                            <td colspan="6" class="empty-state">No monthly data available</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="submit-tab" class="tab-content hidden">
+                    <div class="form-section">
+                        <h2 class="form-title">Submit Weekly Performance</h2>
+                        
+                        <form id="performance-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label" for="name">Agent Name *</label>
+                                    <input class="form-input" type="text" id="name" name="name" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="teamName">Team Name *</label>
+                                    <input class="form-input" type="text" id="teamName" name="teamName" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="calls">Calls</label>
+                                    <input class="form-input" type="number" id="calls" name="calls" min="0" value="0">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="meetings">Meetings</label>
+                                    <input class="form-input" type="number" id="meetings" name="meetings" min="0" value="0">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="applications">Applications</label>
+                                    <input class="form-input" type="number" id="applications" name="applications" min="0" value="0">
+                                </div>
+                                
+                                <div class="form-group full-width">
+                                    <label class="form-label" for="additionalActivities">Additional Activities</label>
+                                    <textarea class="form-textarea" id="additionalActivities" name="additionalActivities" 
+                                        placeholder="Describe extra activities, networking, training..."></textarea>
+                                </div>
+                                
+                                <div class="form-group full-width">
+                                    <label class="form-label" for="challengesOvercome">Challenges Overcome</label>
+                                    <textarea class="form-textarea" id="challengesOvercome" name="challengesOvercome" 
+                                        placeholder="What obstacles did you overcome?"></textarea>
+                                </div>
+                                
+                                <div class="form-group full-width">
+                                    <label class="form-label" for="progressMade">Business Progress</label>
+                                    <textarea class="form-textarea" id="progressMade" name="progressMade" 
+                                        placeholder="What progress did you make toward your goals?"></textarea>
+                                </div>
+                                
+                                <div class="form-group full-width">
+                                    <label class="form-label" for="goalsNextWeek">Next Week Goals</label>
+                                    <textarea class="form-textarea" id="goalsNextWeek" name="goalsNextWeek" 
+                                        placeholder="What are your goals for next week?"></textarea>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="submit-button">Submit Performance</button>
+                        </form>
+
+                        <div id="status-message" class="status-message hidden"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Application state
+        let weeklyAgents = JSON.parse(localStorage.getItem('leaderboard-weekly') || '[]');
+        let monthlyAgents = JSON.parse(localStorage.getItem('leaderboard-monthly') || '[]');
+        let allTimeData = JSON.parse(localStorage.getItem('leaderboard-alltime') || '[]');
+
+        // Tab switching
+        function showTab(tabName) {
+            // Update nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+        }
+
+        // Calculate points
+        function calculatePoints(calls, meetings, applications) {
+            return (parseInt(calls) || 0) * 1 + 
+                   (parseInt(meetings) || 0) * 5 + 
+                   (parseInt(applications) || 0) * 10;
+        }
+
+        // Calculate AI bonus (fallback)
+        function calculateAIBonus(formData) {
+            let bonus = 0;
+            let reasoning = 'Calculated using fallback system: ';
+            const reasons = [];
+
+            if (formData.additionalActivities && formData.additionalActivities.trim().length > 20) {
+                const activityBonus = Math.min(15, Math.floor(formData.additionalActivities.length / 20));
+                bonus += activityBonus;
+                reasons.push(`${activityBonus}pts for activities`);
+            }
+
+            if (formData.challengesOvercome && formData.challengesOvercome.trim().length > 20) {
+                const challengeBonus = Math.min(15, Math.floor(formData.challengesOvercome.length / 20));
+                bonus += challengeBonus;
+                reasons.push(`${challengeBonus}pts for challenges`);
+            }
+
+            if (formData.progressMade && formData.progressMade.trim().length > 15) {
+                const progressBonus = Math.min(10, Math.floor(formData.progressMade.length / 15));
+                bonus += progressBonus;
+                reasons.push(`${progressBonus}pts for progress`);
+            }
+
+            if (formData.goalsNextWeek && formData.goalsNextWeek.trim().length > 15) {
+                const goalsBonus = Math.min(10, Math.floor(formData.goalsNextWeek.length / 15));
+                bonus += goalsBonus;
+                reasons.push(`${goalsBonus}pts for goals`);
+            }
+
+            bonus = Math.min(50, bonus);
+
+            if (reasons.length === 0) {
+                reasoning += 'No additional details provided';
+            } else {
+                reasoning += reasons.join(', ');
+            }
+
+            return { bonus, reasoning };
+        }
+
+        // Render activity dots
+        function renderActivityDots(calls, meetings, applications) {
+            let html = '';
+            
+            for (let i = 0; i < Math.min(calls, 10); i++) {
+                html += '<div class="activity-dot dot-calls"></div>';
+            }
+            
+            for (let i = 0; i < Math.min(meetings, 5); i++) {
+                html += '<div class="activity-dot dot-meetings"></div>';
+            }
+            
+            for (let i = 0; i < Math.min(applications, 3); i++) {
+                html += '<div class="activity-dot dot-applications"></div>';
+            }
+            
+            return `<div class="activity-dots">${html}</div>`;
+        }
+
+        // Render tables
+        function renderTables() {
+            const sortedWeekly = [...weeklyAgents].sort((a, b) => b.totalPoints - a.totalPoints);
+            const sortedMonthly = [...monthlyAgents].sort((a, b) => b.totalPoints - a.totalPoints);
+
+            // Weekly table
+            const weeklyTable = document.getElementById('weekly-table');
+            if (sortedWeekly.length === 0) {
+                weeklyTable.innerHTML = '<tr><td colspan="5" class="empty-state">No submissions this week yet</td></tr>';
+            } else {
+                weeklyTable.innerHTML = sortedWeekly.map((agent, index) => `
+                    <tr>
+                        <td>
+                            <div class="rank-badge ${
+                                index === 0 ? 'rank-1' : 
+                                index === 1 ? 'rank-2' : 
+                                index === 2 ? 'rank-3' : 'rank-other'
+                            }">
+                                ${index + 1}${index === 0 ? ' 🏆' : ''}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="agent-name">${agent.name}</div>
+                            <div class="team-name">${agent.teamName}</div>
+                        </td>
+                        <td>${renderActivityDots(agent.calls, agent.meetings, agent.applications)}</td>
+                        <td><div class="total-points">${agent.totalPoints}</div></td>
+                        <td>
+                            ${agent.aiBonus > 0 ? `<div class="ai-bonus-badge">🧠 ${agent.aiBonus}</div>` : ''}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // Monthly table
+            const monthlyTable = document.getElementById('monthly-table');
+            if (sortedMonthly.length === 0) {
+                monthlyTable.innerHTML = '<tr><td colspan="6" class="empty-state">No monthly data available</td></tr>';
+            } else {
+                monthlyTable.innerHTML = sortedMonthly.map((agent, index) => `
+                    <tr>
+                        <td>
+                            <div class="rank-badge ${
+                                index === 0 ? 'rank-1' : 
+                                index === 1 ? 'rank-2' : 
+                                index === 2 ? 'rank-3' : 'rank-other'
+                            }">
+                                ${index + 1}${index === 0 ? ' 🏆' : ''}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="agent-name">${agent.name}</div>
+                            <div class="team-name">${agent.teamName}</div>
+                        </td>
+                        <td>${renderActivityDots(agent.calls, agent.meetings, agent.applications)}</td>
+                        <td><div class="total-points">${agent.totalPoints}</div></td>
+                        <td>
+                            ${agent.aiBonus > 0 ? `<div class="ai-bonus-badge">🧠 ${agent.aiBonus}</div>` : ''}
+                        </td>
+                        <td>
+                            <div class="streak-badges">
+                                ${agent.streaks?.['30'] >= 4 ? '<span class="streak-badge streak-30">30D</span>' : ''}
+                                ${agent.streaks?.['60'] >= 8 ? '<span class="streak-badge streak-60">60D</span>' : ''}
+                                ${agent.streaks?.['90'] >= 12 ? '<span class="streak-badge streak-90">90D</span>' : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // Update stats
+            document.getElementById('total-agents').textContent = weeklyAgents.length;
+            document.getElementById('total-points').textContent = weeklyAgents.reduce((sum, agent) => sum + agent.totalPoints, 0);
+        }
+
+        // Form submission
+        document.getElementById('performance-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            if (!data.name || !data.teamName) {
+                showStatus('Please fill in name and team name', 'error');
+                return;
+            }
+
+            const points = calculatePoints(data.calls, data.meetings, data.applications);
+            const aiResult = calculateAIBonus(data);
+            
+            const newAgent = {
+                id: Date.now(),
+                name: data.name,
+                teamName: data.teamName,
+                calls: parseInt(data.calls) || 0,
+                meetings: parseInt(data.meetings) || 0,
+                applications: parseInt(data.applications) || 0,
+                points: points,
+                bonusPoints: 0, // Simplified for now
+                aiBonus: aiResult.bonus,
+                aiReasoning: aiResult.reasoning,
+                totalPoints: points + aiResult.bonus,
+                streaks: { 30: 0, 60: 0, 90: 0 }, // Simplified for now
+                submittedAt: new Date().toISOString()
+            };
+
+            // Update weekly data
+            const existingIndex = weeklyAgents.findIndex(agent => agent.name === data.name);
+            if (existingIndex >= 0) {
+                weeklyAgents[existingIndex] = newAgent;
+            } else {
+                weeklyAgents.push(newAgent);
+            }
+
+            // Update monthly data (simplified)
+            const monthlyIndex = monthlyAgents.findIndex(agent => agent.name === data.name);
+            if (monthlyIndex >= 0) {
+                monthlyAgents[monthlyIndex] = newAgent;
+            } else {
+                monthlyAgents.push(newAgent);
+            }
+
+            // Save to localStorage
+            localStorage.setItem('leaderboard-weekly', JSON.stringify(weeklyAgents));
+            localStorage.setItem('leaderboard-monthly', JSON.stringify(monthlyAgents));
+
+            // Reset form
+            e.target.reset();
+            
+            // Show success message
+            showStatus(`Submission successful! AI awarded ${aiResult.bonus} bonus points.`, 'success');
+            
+            // Update display
+            renderTables();
+        });
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status-message');
+            statusEl.textContent = message;
+            statusEl.className = `status-message status-${type}`;
+            statusEl.classList.remove('hidden');
+            
+            setTimeout(() => {
+                statusEl.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Initialize
+        renderTables();
+    </script>
+</body>
+</html>
